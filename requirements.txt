@@ -1,0 +1,16 @@
+beautifulsoup4==4.12.3
+fastapi==0.115.6
+joblib==1.4.2
+langgraph==0.2.74
+langchain-core==0.3.37
+numpy==2.2.1
+pandas==2.2.3
+pydantic==2.10.5
+pytest==8.3.4
+httpx==0.28.1
+python-dotenv==1.0.1
+pyyaml==6.0.2
+requests==2.32.3
+scikit-learn==1.6.0
+streamlit==1.41.1
+uvicorn==0.34.0
