@@ -1,3 +1,486 @@
+# ENTROVA AI - Intelligent ML Pipeline with Automated Data Quality Analysis
+
+## 🎯 Overview
+
+ENTROVA AI is a **dataset-first machine learning system** that helps users train better models by:
+
+1. **Analyzing dataset quality** through entropy-based uniqueness scoring
+2. **Auto-generating synthetic data** when entropy is low
+3. **Training multiple models** automatically
+4. **Providing transparent results** with full metrics
+
+Unlike traditional ML systems that train on ANY data, ENTROVA AI **evaluates data quality FIRST** and improves it automatically if needed.
+
+---
+
+## 🌟 Key Features
+
+### 🎓 Entropy-Based Data Evaluation (0-100)
+- **80+: EXCELLENT** - Highly diverse, unique data
+- **60-79: GOOD** - Well-balanced with decent diversity
+- **40-59: FAIR** - Some diversity, may need augmentation
+- **20-39: POOR** - Low diversity
+- **<20: VERY POOR** - Homogeneous data
+
+### 🔧 Automatic Synthetic Data Generation
+- Detects low-entropy datasets
+- Generates realistic synthetic samples
+- Improves dataset diversity automatically
+- Reports improvement metrics
+- **No manual intervention required**
+
+### 🧠 Multi-Model Training
+Supports:
+- **Numeric Features**: Gaussian Naive Bayes, Random Forest, SVM
+- **Text Features**: Multinomial Naive Bayes, Random Forest
+- Auto-detects feature type and applies correct preprocessing
+
+### 📊 Transparent Reporting
+- Original entropy score + recommendation
+- Synthetic data generation details (if applied)
+- Model performance metrics (F1, Accuracy, Precision, Recall)
+- Complete artifacts saved
+
+### 💻 Zero-Code User Interface
+- Interactive Streamlit dashboard
+- Upload datasets (file or URL)
+- Sample datasets included (Iris, Titanic, Wine)
+- Real-time progress tracking
+- Visual results display
+
+---
+
+## 📦 Installation
+
+### Requirements
+- Python 3.8+
+- pandas, scikit-learn, numpy, scipy
+- streamlit (for dashboard)
+- joblib (for model serialization)
+
+### Setup
+```bash
+# Clone repository
+git clone https://github.com/Taran-heera/Entrova-version-2.git
+cd Entrova-version-2
+
+# Create virtual environment
+python -m venv .venv
+.venv\Scripts\activate  # Windows
+source .venv/bin/activate  # Linux/Mac
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+---
+
+## 🚀 Quick Start
+
+### Option 1: Interactive Dashboard (Recommended)
+```bash
+streamlit run apps/dashboard.py
+```
+Then open: http://localhost:8501
+
+### Option 2: Command Line
+```bash
+python scripts/run_user_pipeline.py \
+  --source "data.csv" \
+  --text-column "feature_name" \
+  --label-column "target_name" \
+  --test-size 0.2
+```
+
+### Option 3: Programmatic
+```python
+from entrova_ai.user_dataset_pipeline import UserDatasetPipeline
+
+# Create pipeline
+pipeline = UserDatasetPipeline()
+
+# Run complete workflow
+result = pipeline.run_complete_pipeline(
+    source="data.csv",
+    text_column="features",
+    label_column="target",
+    test_size=0.2
+)
+
+# Access results
+print(f"Uniqueness Score: {result['entropy']['overall_uniqueness_score']:.1f}/100")
+print(f"Models Trained: {result['models_trained']}")
+print(f"Best F1: {max([v.get('f1_score', 0) for v in result['evaluations'].values()]):.4f}")
+```
+
+---
+
+## 📚 Project Structure
+
+```
+Entrova-version-2/
+├── entrova_ai/                          # Core ML pipeline
+│   ├── user_dataset_pipeline.py         # Main pipeline (7 stages)
+│   ├── dataset_entropy.py               # Entropy analysis & uniqueness scoring
+│   ├── synthetic_data_generator.py      # Auto-synthetic data generation
+│   ├── dataset_loader.py                # Load datasets (file/URL)
+│   ├── data_quality.py                  # Quality analysis (missing, duplicates)
+│   └── models.py                        # Model definitions
+│
+├── apps/
+│   └── dashboard.py                     # Streamlit web interface
+│
+├── scripts/
+│   └── run_user_pipeline.py             # CLI runner
+│
+├── artifacts/                           # Output directory
+│   ├── model_*.joblib                   # Trained models
+│   ├── vectorizer.joblib                # Text vectorizer
+│   ├── user_dataset_evaluations.json    # Model metrics
+│   └── user_dataset_summary.json        # Pipeline summary
+│
+├── requirements.txt                     # Dependencies
+├── README.md                            # This file
+├── USER_DATASET_QUICK_START.md          # Usage guide
+└── USER_DATASET_ARCHITECTURE.md         # Technical architecture
+```
+
+---
+
+## 🔄 Pipeline Workflow
+
+```
+1️⃣  Data Loading
+    ├─ Load from file (CSV/Excel/JSON)
+    ├─ Load from URL
+    └─ Validate format
+
+2️⃣  Quality Analysis
+    ├─ Missing values check
+    ├─ Duplicate detection
+    └─ Data shape validation
+
+3️⃣  Entropy Analysis
+    ├─ Calculate feature entropy
+    ├─ Analyze label balance
+    ├─ Measure text diversity
+    └─ Generate uniqueness score (0-100)
+
+4️⃣  Synthetic Data Generation (if entropy < 60)
+    ├─ Analyze feature distributions
+    ├─ Generate realistic synthetic samples
+    ├─ Iteratively augment until target entropy
+    └─ Report improvement metrics
+
+5️⃣  Data Preparation
+    ├─ Auto-detect feature type (numeric/text)
+    ├─ Apply appropriate preprocessing
+    ├─ Train/test split
+    └─ Feature scaling/vectorization
+
+6️⃣  Model Training
+    ├─ Train multiple models in parallel
+    ├─ Gaussian Naive Bayes
+    ├─ Random Forest
+    └─ SVM (numeric only)
+
+7️⃣  Evaluation & Saving
+    ├─ Calculate metrics (F1, Accuracy, Precision, Recall)
+    ├─ Save trained models
+    ├─ Save vectorizer (for text)
+    └─ Save evaluation report
+```
+
+---
+
+## 📊 Example: Low-Entropy Dataset
+
+**Before Synthetic Data:**
+- Original samples: 40
+- Entropy score: 27.2/100 (POOR)
+- Model F1: ~0.50
+
+**After Synthetic Generation:**
+- Augmented samples: 131 (+91 synthetic)
+- Entropy score: 36.3/100 (improved +9.1)
+- Model F1: **0.73** (improved)
+
+---
+
+## 🎯 Real Test Results
+
+### Iris Dataset (Good Entropy)
+```
+Dataset: 150 rows × 5 columns
+Uniqueness Score: 58.8/100 (FAIR)
+Models trained: 3 (Gaussian NB, Random Forest, SVM)
+Best F1: 0.5873
+Execution time: 0.2 seconds
+```
+
+### Low-Entropy Dataset (With Synthetic)
+```
+Original: 40 rows (27.2/100 entropy)
+Augmented: 131 rows (+91 synthetic)
+Final entropy: 36.3/100 (+9.1 improvement)
+Models: 2 (Naive Bayes, Random Forest)
+F1-Score: 0.7317
+```
+
+---
+
+## 🛠️ Configuration
+
+### Pipeline Options
+
+**Test Size** (0.1 - 0.5)
+- Percentage of data reserved for testing
+- Default: 0.2 (20% test, 80% train)
+
+**Auto-Synthetic Data** (enabled/disabled)
+- When enabled: Automatically augment low-entropy datasets
+- When disabled: Train on original data only
+- Default: enabled
+
+**Target Entropy** (0-100)
+- Synthetic data generation target
+- Default: 70.0
+
+### Model Selection
+
+The pipeline automatically selects models based on feature type:
+
+**Numeric Features:**
+- Gaussian Naive Bayes (good for normally distributed data)
+- Random Forest (robust, handles non-linearity)
+- SVM (good for clear decision boundaries)
+
+**Text Features:**
+- Multinomial Naive Bayes (optimized for sparse text vectors)
+- Random Forest (can handle text after TF-IDF vectorization)
+
+---
+
+## 📈 Output Files
+
+All results saved to `artifacts/` directory:
+
+| File | Purpose |
+|------|---------|
+| `model_*.joblib` | Trained model (pickle format) |
+| `vectorizer.joblib` | Text vectorizer (for text-based features) |
+| `user_dataset_evaluations.json` | Model performance metrics |
+| `user_dataset_summary.json` | Pipeline execution summary |
+
+---
+
+## 🔍 Understanding Entropy Scores
+
+### What is Uniqueness Score?
+
+Composite metric (0-100) measuring dataset diversity:
+
+**Feature Entropy**
+- How varied are values in each column
+- Numeric: Standard deviation + distribution analysis
+- Text: Vocabulary richness & unique samples
+- Scale: 0 (homogeneous) → 5+ (diverse)
+
+**Label Entropy**
+- How balanced are classes
+- Normalized: 0-1 scale
+- Imbalance ratio: max_class / min_class
+
+**Text Diversity** (if applicable)
+- Word frequency distribution entropy
+- Vocabulary richness (unique_words / total_words)
+- Unique text samples ratio
+
+### Interpretation
+
+| Score | Category | Action |
+|-------|----------|--------|
+| 80-100 | EXCELLENT | Train immediately |
+| 60-79 | GOOD | Good for training |
+| 40-59 | FAIR | Consider more data |
+| 20-39 | POOR | Need augmentation |
+| 0-19 | VERY POOR | Recommend different dataset |
+
+---
+
+## 🤖 Synthetic Data Generation
+
+When entropy < 60, the system automatically:
+
+1. **Analyzes distributions** of numeric features
+2. **Generates samples** following same distributions
+3. **Augments text** with word-level variations
+4. **Preserves class distribution** from original data
+5. **Iterates** until target entropy reached (max 3 rounds)
+6. **Reports metrics** showing before/after improvement
+
+### Example Output
+```
+Original: 40 samples, 27.2/100 entropy (POOR)
+         ↓
+Generated: 10 synthetic samples (Round 1)
+Entropy: 32.9/100
+         ↓
+Generated: 25 synthetic samples (Round 2)
+Entropy: 35.8/100
+         ↓
+Generated: 56 synthetic samples (Round 3)
+Entropy: 36.3/100 ✅
+         ↓
+Final: 131 total samples (+91 synthetic)
+       +9.1 entropy improvement
+```
+
+---
+
+## 🖥️ Dashboard Usage
+
+### Step 1: Upload Data
+- **File upload**: CSV, Excel, or JSON
+- **URL input**: Direct link to remote dataset
+- **Sample datasets**: Pre-loaded Iris, Titanic, Wine
+
+### Step 2: Configure
+- **Feature column**: Select input feature(s)
+- **Label column**: Select target/class column
+- **Test size**: 10-50% of data for testing
+- **Auto-synthetic**: Toggle synthetic data generation
+
+### Step 3: Run
+- **Live progress**: Real-time status updates
+- **Automatic processing**: No user intervention needed
+- **Auto-handles entropy**: Generates synthetic if needed
+
+### Step 4: Results
+- **Entropy analysis**: Score + recommendation
+- **Model performance**: F1, Accuracy, Precision, Recall
+- **Synthetic report** (if applied): Before/after metrics
+- **Artifact location**: Where models are saved
+
+---
+
+## 🆘 Troubleshooting
+
+### "ValueError: No numeric columns found"
+- Check that your feature column is actually numeric
+- Use numeric features for SVM/GaussianNB models
+- Text features require text preprocessing
+
+### "ImportError: No module named 'streamlit'"
+```bash
+pip install streamlit
+```
+
+### "File not found" when loading dataset
+- Verify file path is correct
+- Check file permissions
+- For URLs, ensure they're directly accessible
+
+### Models have low accuracy
+- Check entropy score - may be too low
+- Data might be too imbalanced
+- Feature may not be predictive of label
+- Try with more data or different features
+
+---
+
+## 📝 Example Usage
+
+### Using Dashboard
+```bash
+streamlit run apps/dashboard.py
+# Open http://localhost:8501
+# 1. Upload data
+# 2. Select columns
+# 3. Click "Run Pipeline"
+# 4. View results
+```
+
+### Using CLI
+```bash
+python scripts/run_user_pipeline.py \
+  --source "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/iris.csv" \
+  --text-column "sepal_length" \
+  --label-column "species" \
+  --test-size 0.2
+```
+
+### Using Python API
+```python
+from entrova_ai.user_dataset_pipeline import UserDatasetPipeline
+
+pipeline = UserDatasetPipeline()
+
+# Load data
+result = pipeline.load_dataset("data.csv", "file")
+print(f"Loaded: {result['rows']} rows × {result['columns']} columns")
+
+# Analyze quality
+pipeline.analyze_quality()
+
+# Analyze entropy
+entropy_result = pipeline.analyze_entropy("features", "target")
+print(f"Uniqueness: {entropy_result['entropy_analysis']['overall_uniqueness_score']:.1f}/100")
+
+# Prepare and train
+pipeline.prepare_data("features", "target", 0.2)
+pipeline.train_models()
+pipeline.evaluate_models()
+
+# View results
+summary = pipeline.get_summary()
+print(f"Models: {summary['models_trained']}")
+print(f"Evaluations: {summary['evaluations']}")
+```
+
+---
+
+## 🎓 What Makes ENTROVA AI Unique
+
+| Aspect | Traditional ML | ENTROVA AI |
+|--------|-----------------|-----------|
+| Approach | Train first | **Evaluate first** |
+| Data Quality | Assumed good | **Analyzed & improved** |
+| Synthetic Data | Manual/missing | **Auto-generated** |
+| User Knowledge | Requires expertise | **Zero-code interface** |
+| Transparency | Black box | **Full visibility** |
+| Decision Making | "Train on any data" | **"Is this data good?"** |
+
+---
+
+## 📄 License
+
+[Specify your license here]
+
+---
+
+## 👥 Contributing
+
+Contributions welcome! Please:
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Submit a pull request
+
+---
+
+## 📞 Support
+
+For issues or questions:
+- Check [USER_DATASET_QUICK_START.md](USER_DATASET_QUICK_START.md) for FAQ
+- Review [USER_DATASET_ARCHITECTURE.md](USER_DATASET_ARCHITECTURE.md) for technical details
+- Open an issue on GitHub
+
+---
+
+**ENTROVA AI** - *Data-First Machine Learning*
+
+Making ML accessible, intelligent, and data-driven.
 # Entrova AI — Autonomous Entropy Harvesting Framework
 
 > **Enterprise-grade autonomous system for discovering underdeveloped AI application niches, generating synthetic datasets, training micro-models, and deploying them at scale.**

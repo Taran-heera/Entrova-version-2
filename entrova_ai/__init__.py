@@ -1,6 +1,5 @@
-"""Entrova AI - Autonomous Entropy Harvesting Framework."""
+"""Entrova AI - Data Quality & Entropy Analysis Framework."""
 
-from .orchestrator import run_pipeline, EntropyOrchestrator
 from .models import (
     NicheCandidate,
     ScoredCandidate,
@@ -12,8 +11,6 @@ from .models import (
 
 __version__ = "1.0.0"
 __all__ = [
-    "run_pipeline",
-    "EntropyOrchestrator",
     "NicheCandidate",
     "ScoredCandidate",
     "SyntheticDataset",

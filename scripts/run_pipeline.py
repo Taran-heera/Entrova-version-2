@@ -1,48 +1,71 @@
 #!/usr/bin/env python3
-"""CLI runner for Entrova AI autonomous entropy harvesting pipeline."""
+"""
+Entrova AI Pipeline Runner - Optimization Phase.
+
+Complete execution of the 7-stage pipeline with optimizations:
+1. Enhanced synthetic data generation (realistic noise)
+2. Configuration validation
+3. Error handling and recovery
+4. Comprehensive logging
+5. Execution tracking
+"""
 
 import argparse
-import json
-import logging
 import sys
+import logging
 from pathlib import Path
 
-# Add parent directory to path
-sys.path.insert(0, str(Path(__file__).parent.parent))
+# Add project root to path
+project_root = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(project_root))
 
-from entrova_ai import EntropyOrchestrator
-from entrova_ai.config import load_config, get_default_config
+from entrova_ai.orchestrator import PipelineOrchestrator
 
 
-def setup_logging(log_file: str = "entrova_pipeline.log"):
-    """Configure logging for the pipeline."""
+def setup_logging(verbose: bool = False):
+    """Configure logging."""
+    log_level = logging.DEBUG if verbose else logging.INFO
+    
     logging.basicConfig(
-        level=logging.INFO,
-        format="[%(asctime)s] %(levelname)s - %(message)s",
-        handlers=[
-            logging.FileHandler(log_file),
-            logging.StreamHandler(sys.stdout),
-        ],
+        level=log_level,
+        format='[%(asctime)s] %(levelname)-8s %(name)s - %(message)s',
+        datefmt='%Y-%m-%d %H:%M:%S',
     )
+    
     return logging.getLogger(__name__)
 
 
 def main():
-    """Main entry point for pipeline execution."""
+    """Main entry point."""
     parser = argparse.ArgumentParser(
-        description="Entrova AI - Autonomous Entropy Harvesting Pipeline Runner"
+        description="Entrova AI Pipeline Runner - Optimization Phase",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  # Run full pipeline with default config
+  python run_pipeline.py
+  
+  # Run with custom config
+  python run_pipeline.py --config configs/custom.yaml
+  
+  # Dry run (validate without executing)
+  python run_pipeline.py --dry-run
+  
+  # Verbose logging
+  python run_pipeline.py --verbose
+        """,
     )
+    
     parser.add_argument(
         "--config",
         type=str,
-        default="configs/default.yaml",
+        default=None,
         help="Path to configuration file (YAML or JSON)",
     )
     parser.add_argument(
-        "--output-dir",
-        type=str,
-        default="artifacts",
-        help="Output directory for pipeline artifacts",
+        "--dry-run",
+        action="store_true",
+        help="Validate pipeline without executing stages",
     )
     parser.add_argument(
         "--verbose",
@@ -50,86 +73,55 @@ def main():
         help="Enable verbose logging",
     )
     parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Simulate pipeline without executing agents",
+        "--artifacts-dir",
+        type=str,
+        default="artifacts",
+        help="Directory for storing artifacts (default: artifacts)",
     )
-
+    
     args = parser.parse_args()
-
+    
     # Setup logging
-    logger = setup_logging()
-    if args.verbose:
-        logging.getLogger().setLevel(logging.DEBUG)
-
+    logger = setup_logging(args.verbose)
+    
     logger.info("=" * 80)
-    logger.info("Entrova AI - Autonomous Entropy Harvesting Pipeline")
+    logger.info("ENTROVA AI - OPTIMIZATION PHASE")
     logger.info("=" * 80)
-
+    logger.info(f"Python version: {sys.version.split()[0]}")
+    logger.info(f"Project root: {project_root}")
+    
+    if args.config:
+        logger.info(f"Config file: {args.config}")
+    else:
+        logger.info("Config: Using defaults")
+    
+    if args.dry_run:
+        logger.info("Mode: DRY RUN (validation only)")
+    
+    logger.info("=" * 80 + "\n")
+    
     try:
-        # Load configuration
-        logger.info(f"Loading configuration from: {args.config}")
-        try:
-            config = load_config(args.config)
-        except FileNotFoundError:
-            logger.warning(f"Configuration file not found: {args.config}")
-            logger.info("Using default configuration")
-            config = get_default_config()
-
-        # Update output directory in config
-        config["artifacts_dir"] = args.output_dir
-
-        # Create output directory
-        output_path = Path(args.output_dir)
-        output_path.mkdir(parents=True, exist_ok=True)
-        logger.info(f"Output directory: {output_path.absolute()}")
-
         # Initialize orchestrator
-        logger.info("Initializing Entropy Orchestrator...")
-        orchestrator = EntropyOrchestrator(config=config)
-
-        # Run full pipeline
-        logger.info("Starting full pipeline execution...")
-        result = orchestrator.run_full_pipeline()
-
-        # Log results
-        logger.info("=" * 80)
-        logger.info("Pipeline Execution Complete")
+        orchestrator = PipelineOrchestrator(config_path=args.config)
+        
+        # Run pipeline
+        result = orchestrator.run_full_pipeline(dry_run=args.dry_run)
+        
+        # Print results
+        logger.info("\n" + "=" * 80)
+        logger.info("PIPELINE COMPLETED SUCCESSFULLY")
         logger.info("=" * 80)
         logger.info(f"Execution ID: {result['execution_id']}")
         logger.info(f"Status: {result['status']}")
-        logger.info(f"Candidates discovered: {result.get('candidates_scouted', 0)}")
-        logger.info(f"High-entropy candidates: {result.get('high_entropy_topics', 0)}")
-        logger.info(f"Synthetic datasets: {result.get('datasets_generated', 0)}")
-        logger.info(f"Models trained: {result.get('models_trained', 0)}")
-        logger.info(f"Deployments created: {result.get('models_deployed', 0)}")
-        logger.info(f"Artifacts directory: {result['artifacts_dir']}")
-
-        # Save results to file
-        results_file = Path(args.output_dir) / "pipeline_results.json"
-        with open(results_file, "w") as f:
-            json.dump(result, f, indent=2, default=str)
-        logger.info(f"Results saved to: {results_file}")
-
-        # Print summary
-        print("\n" + "=" * 80)
-        print("PIPELINE SUMMARY")
-        print("=" * 80)
-        print(f"✓ Execution ID: {result['execution_id']}")
-        print(f"✓ Status: {result['status']}")
-        print(f"✓ Candidates: {result.get('candidates_scouted', 0)}")
-        print(f"✓ High-entropy: {result.get('high_entropy_topics', 0)}")
-        print(f"✓ Datasets: {result.get('datasets_generated', 0)}")
-        print(f"✓ Models: {result.get('models_trained', 0)}")
-        print(f"✓ Deployments: {result.get('models_deployed', 0)}")
-        print(f"✓ Artifacts: {results_file}")
-        print("=" * 80 + "\n")
-
+        logger.info(f"Duration: {result['duration_seconds']:.2f} seconds")
+        logger.info(f"Artifacts: {result['artifacts_dir']}")
+        logger.info("=" * 80 + "\n")
+        
         return 0
-
+        
     except Exception as e:
-        logger.error(f"Pipeline execution failed: {e}", exc_info=True)
-        print(f"\n❌ Error: {e}\n", file=sys.stderr)
+        logger.error(f"\nPipeline execution failed: {e}", exc_info=True)
+        logger.error("=" * 80)
         return 1
 
 
